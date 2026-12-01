@@ -1,49 +1,54 @@
-import { buscarPorTexto } from "./logica.js";
-import { annadir } from "./logica.js";
 import { estadisticas } from "./logica.js";
 import { obtenerClaseGenero } from "./logica.js";
 import { fechaLegible } from "./logica.js";
 import { annosDesde } from "./logica.js";
 import { extraerFormulario } from "./logica.js";
 import { ordenar } from "./logica.js";
+import { Pelicula } from "./peliculas.js";
 
 import { datosPeliculas } from "./datos.js";
-import { Pelicula } from "./peliculas.js";
 import { Catalogo } from "./catalogo.js";
 
-// ESTO LO TENGO QUE QUITAR const listaPeliculas = []
+const catalogo = Catalogo.desdeDatos(datosPeliculas);
+
 let textoBuscado = "";
 let criterio = "ninguno";
 export let resumen = "Mostrando";
+
 const ANNOS_RECIENTE = 5;
 
 function annadirPeliculaPorFormulario() {
 
-  const titulo = document.querySelector("#nuevoTitulo").value;
+    const titulo = document.querySelector("#nuevoTitulo").value;
 
-  const patron = /^[a-zA-ZÁÉÍÓÚÜáéíóúüñÑ0-9 :.,'!?-]{2,50}$/;
+    const patron = /^[a-zA-ZÁÉÍÓÚÜáéíóúüñÑ0-9 :.,'!?-]{2,50}$/;
 
-  if (!patron.test(titulo)) {
-    alert("El título debe tener entre 2 y 50 caracteres y no contener símbolos.");
-    return;
-  }
+    if (!patron.test(titulo)) {
+        alert("El título debe tener entre 2 y 50 caracteres y no contener símbolos.");
+        return;
+    }
 
-  const nuevaPelicula = extraerFormulario();
+    const datosPelicula = extraerFormulario();
 
-  const formularioValidado = validarFormulario(nuevaPelicula);
+    const formularioValidado = validarFormulario(datosPelicula);
 
-  if (!formularioValidado) return;
+    if (!formularioValidado) return;
 
-  const nuevoId = annadir(nuevaPelicula);
+    const nuevoId = catalogo.lastId() + 1;
 
-  if (nuevoId !== false) {
+    console.log("Nuevo id", nuevoId);
+    const nuevaPelicula = new Pelicula({
+        ...datosPelicula,
+        id: nuevoId
+    });
+
+    catalogo.addPelicula(nuevaPelicula);
+
     alert("Película añadida correctamente");
 
     limpiarFormulario();
     console.log(nuevaPelicula);
     actualizar();
-  }
-
 }
 
 // Guarda una cookie.
@@ -126,7 +131,7 @@ function pintarResumen(peliculasFiltradas) {
   const resumenP = document.querySelector(".resumen");
 
   if (peliculasFiltradas.length > 0) {
-    resumenP.textContent = "Mostrando " + peliculasFiltradas.length + " de " + listaPeliculas.length;
+    resumenP.textContent = "Mostrando " + peliculasFiltradas.length + " de " + catalogo.getTotal;
   } else {
     resumenP.textContent = "No hay peliculas que contengan << " + textoBuscado + ">>.";
   }
@@ -147,7 +152,7 @@ function pintarEstadisticas(lista) {
 
 // Aplica búsqueda y ordenación y actualiza la página.
 function actualizar() {
-  const encontradas = Catalogo.buscarPorTexto(textoBuscado);
+  const encontradas = catalogo.buscarPorTexto(textoBuscado);
   const ordenadas = ordenar(encontradas, criterio);
 
   pintar(ordenadas);
@@ -180,10 +185,6 @@ document.querySelector("#ordenDuracion")
 
 document.querySelector("#ordenEstreno")
   .addEventListener("click", () => elegirOrden("estreno"));
-
-for ( const datos of datosPeliculas ) {
-  listaPeliculas.push(new Pelicula( datos ));
-}
 
 criterio = leerCookie("orden") ?? "ninguno";
 actualizar();

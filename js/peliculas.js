@@ -1,4 +1,11 @@
+/**
+ * Representa una película del catálogo.
+ */
 export class Pelicula {
+    /**
+     * Crea una película a partir de un objeto con sus datos.
+     * @param {Object} pelicula - Datos de la película (id, titulo, director, anno, estreno, genero, duracion).
+     */
     constructor (pelicula) {
         this.id = pelicula.id;
         this.titulo = pelicula.titulo;
@@ -61,6 +68,10 @@ export class Pelicula {
         return this._duracion;
     }
 
+    /**
+     * Asigna la duración en minutos y lanza un error si no es un número mayor que 0.
+     * @param {number} duracion - Duración en minutos.
+     */
     set duracion(duracion) {
         if (typeof duracion !== "number" || duracion <= 0) {
             window.alert(`Duración no válida en «${this.titulo}»: ${duracion}`);
@@ -70,6 +81,10 @@ export class Pelicula {
         this._duracion = duracion;
     }
 
+    /**
+     * Devuelve la duración en formato legible, por ejemplo "2 h 15 min".
+     * @returns {string} La duración como texto.
+     */
     get duracionTexto() {
         const horas = Math.floor(this.duracion / 60);
         const minutos = this.duracion % 60;
@@ -85,6 +100,10 @@ export class Pelicula {
         return `${horas} h ${minutos} min`;
     }
 
+    /**
+     * Genera una descripción con título, año, director, género y duración.
+     * @returns {string} La descripción de la película.
+     */
     descripcion() {
         return `${this.titulo} (${this.anno}) - Director: ${this.director} - Género: ${this.genero} - Duración: ${this.duracionTexto}`;
     }
