@@ -1,4 +1,3 @@
-import { estadisticas } from "./logica.js";
 import { obtenerClaseGenero } from "./logica.js";
 import { fechaLegible } from "./logica.js";
 import { annosDesde } from "./logica.js";
@@ -137,18 +136,44 @@ function pintarResumen(peliculasFiltradas) {
   }
 }
 
-// Muestra las estadísticas en la página.
-function pintarEstadisticas(lista) {
-  const resultado = estadisticas(lista);
-  const elemento = document.querySelector("#estadisticas");
 
-  if (resultado === null) {
-    elemento.textContent = "No hay películas para mostrar.";
+// Muestra las estadísticas en la página.
+function pintarEstadisticas() {
+
+  const panel = document.querySelector("#estadisticas");
+
+  // Vacía el panel antes de actualizarlo.
+  panel.replaceChildren();
+
+  // Obtiene las estadísticas del catálogo.
+  const datos = catalogo.estadisticas();
+
+  // Si no hay películas, muestra un aviso.
+  if (datos === null) {
+    const aviso = document.createElement("li");
+    aviso.textContent = "No hay películas para mostrar.";
+    panel.append(aviso);
     return;
   }
 
-  elemento.textContent = `Películas: ${resultado.total} | Duración total: ${resultado.duracionTotal} min | Duración media: ${resultado.media} min | La más larga: ${resultado.maximo}`;
+  // Líneas que se mostrarán en el panel.
+  const lineas = [
+    `Películas: ${datos.total}`,
+    `Duración total: ${datos.duracionTotal} min`,
+    `Duración media: ${datos.media} min`,
+    `Película más larga: ${datos.maximo}`,
+    `Películas de más de 120 minutos: ${datos.peliculasLargas}`,
+    `Títulos: ${datos.nombres.join(", ")}`
+  ];
+
+  // Crea un li por cada estadística.
+  lineas.forEach(linea => {
+    const li = document.createElement("li");
+    li.textContent = linea;
+    panel.append(li);
+  });
 }
+
 
 // Aplica búsqueda y ordenación y actualiza la página.
 function actualizar() {
@@ -157,7 +182,7 @@ function actualizar() {
 
   pintar(ordenadas);
   pintarResumen(ordenadas);
-  pintarEstadisticas(ordenadas);
+  pintarEstadisticas();
 }
 
 // Cambia el criterio de ordenación y lo guarda en una cookie.

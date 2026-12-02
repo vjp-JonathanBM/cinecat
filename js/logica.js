@@ -61,38 +61,6 @@ export function eliminarPorId(items, id) {
   return true;
 }
 
-/**
- * Muestra las estadisticas generales de las peliculas junto con 
- * la duracion mas larga.
- * @param {Array} lista - Lista de elementos a mostrar.
- * @returns {void} No retorna nada.
- */
-export function estadisticas(lista) {
-  if (lista.length === 0) {
-    return null;
-  }
-
-  let suma = 0;
-  let maximo = lista[0];
-
-  for (const film of lista) {
-    suma += film.duracion;
-
-    if (film.duracion > maximo.duracion) {
-      maximo = film;
-    }
-  }
-
-  const media = suma / lista.length;
-
-  return {
-    total: lista.length,
-    duracionTotal: suma,
-    media: media.toFixed(1),
-    maximo: `${maximo.titulo} (${maximo.duracion} min)`
-  };
-}
-
 // Devuelve la clase CSS correspondiente al género.
 export function obtenerClaseGenero(genero) {
   switch (genero.toLowerCase()) {

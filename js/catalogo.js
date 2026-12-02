@@ -106,4 +106,52 @@ export class Catalogo {
         return nuevoCatalogo;
     }
 
+
+
+    /**
+     * Muestra las estadísticas generales de las películas.
+     * @returns {Object|null} Estadísticas del catálogo o null si está vacío.
+     */
+    estadisticas() {
+
+        if (this.catalogoPeliculas.length === 0) {
+            return null;
+        }
+
+        // Duración total de todas las películas.
+        const duracionTotal = this.catalogoPeliculas.reduce(
+            (suma, pelicula) => suma + pelicula.duracion, 0
+        );
+
+        // Duración media.
+        const media = duracionTotal / this.catalogoPeliculas.length;
+
+        // Película de mayor duración.
+        const peliculaMasLarga = this.catalogoPeliculas.reduce(
+            (max, pelicula) =>
+                pelicula.duracion > max.duracion ? pelicula : max
+        );
+
+        // Número de películas de más de 120 minutos.
+        const peliculasLargas = this.catalogoPeliculas.filter(
+            pelicula => pelicula.duracion > 120
+        ).length;
+
+        // Títulos de todas las películas.
+        const nombres = this.catalogoPeliculas.map(
+            pelicula => pelicula.titulo
+        );
+
+        return {
+            total: this.catalogoPeliculas.length,
+            duracionTotal: duracionTotal,
+            media: media.toFixed(1),
+            maximo: `${peliculaMasLarga.titulo} (${peliculaMasLarga.duracion} min)`,
+            peliculasLargas: peliculasLargas,
+            nombres: nombres
+        };
+    }
+
+
+
 }

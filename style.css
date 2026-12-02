@@ -93,3 +93,18 @@ button {
     border: 1px solid #aaa;
     border-radius: 5px;
 }
+
+
+.panel {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    list-style: none;
+    padding: 0;
+}
+
+.panel li {
+    padding: .7rem 1rem;
+    border-radius: 8px;
+    background-color: #e8e8e8;
+}
