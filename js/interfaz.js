@@ -5,10 +5,9 @@ import { extraerFormulario } from "./logica.js";
 import { ordenar } from "./logica.js";
 import { Pelicula } from "./peliculas.js";
 
-import { datosPeliculas } from "./datos.js";
 import { Catalogo } from "./catalogo.js";
 
-const catalogo = Catalogo.desdeDatos(datosPeliculas);
+let catalogo = null;
 
 let textoBuscado = "";
 let criterio = "ninguno";
@@ -18,36 +17,40 @@ const ANNOS_RECIENTE = 5;
 
 function annadirPeliculaPorFormulario() {
 
-    const titulo = document.querySelector("#nuevoTitulo").value;
+  if (catalogo === null) {
+    return;
+  }
 
-    const patron = /^[a-zA-ZÁÉÍÓÚÜáéíóúüñÑ0-9 :.,'!?-]{2,50}$/;
+  const titulo = document.querySelector("#nuevoTitulo").value;
 
-    if (!patron.test(titulo)) {
-        alert("El título debe tener entre 2 y 50 caracteres y no contener símbolos.");
-        return;
-    }
+  const patron = /^[a-zA-ZÁÉÍÓÚÜáéíóúüñÑ0-9 :.,'!?-]{2,50}$/;
 
-    const datosPelicula = extraerFormulario();
+  if (!patron.test(titulo)) {
+    alert("El título debe tener entre 2 y 50 caracteres y no contener símbolos.");
+    return;
+  }
 
-    const formularioValidado = validarFormulario(datosPelicula);
+  const datosPelicula = extraerFormulario();
 
-    if (!formularioValidado) return;
+  const formularioValidado = validarFormulario(datosPelicula);
 
-    const nuevoId = catalogo.lastId() + 1;
+  if (!formularioValidado) return;
 
-    console.log("Nuevo id", nuevoId);
-    const nuevaPelicula = new Pelicula({
-        ...datosPelicula,
-        id: nuevoId
-    });
+  const nuevoId = catalogo.lastId() + 1;
 
-    catalogo.addPelicula(nuevaPelicula);
+  console.log("Nuevo id", nuevoId);
+  const nuevaPelicula = new Pelicula({
+    ...datosPelicula,
+    id: nuevoId
+  });
 
-    alert("Película añadida correctamente");
+  catalogo.addPelicula(nuevaPelicula);
 
-    limpiarFormulario();
-    console.log(nuevaPelicula);
-    actualizar();
+  alert("Película añadida correctamente");
+
+  limpiarFormulario();
+  console.log(nuevaPelicula);
+  actualizar();
 }
 
 // Guarda una cookie.
@@ -175,8 +178,13 @@ function pintarEstadisticas() {
 }
 
 
-// Aplica búsqueda y ordenación y actualiza la página.
 function actualizar() {
+
+  // Esperamos a que lleguen los datos.
+  if (catalogo === null) {
+    return;
+  }
+
   const encontradas = catalogo.buscarPorTexto(textoBuscado);
   const ordenadas = ordenar(encontradas, criterio);
 
@@ -184,6 +192,7 @@ function actualizar() {
   pintarResumen(ordenadas);
   pintarEstadisticas();
 }
+
 
 // Cambia el criterio de ordenación y lo guarda en una cookie.
 function elegirOrden(nuevo) {
@@ -193,9 +202,20 @@ function elegirOrden(nuevo) {
   actualizar();
 }
 
+// Cargamos las películas desde el fichero JSON.
+fetch("datos/peliculas.json")
+  .then((respuesta) => respuesta.json())
+  .then((lista) => {
+    catalogo = Catalogo.desdeDatos(lista);
+    actualizar();
+  })
+  .catch((error) => {
+    console.error("Error al cargar las películas:", error);
+  });
+
 document.querySelector("#anadirPelicula")
-.addEventListener("click", () =>
-  annadirPeliculaPorFormulario());
+  .addEventListener("click", () =>
+    annadirPeliculaPorFormulario());
 
 buscador.addEventListener("input", () => {
   textoBuscado = buscador.value;
@@ -212,4 +232,3 @@ document.querySelector("#ordenEstreno")
   .addEventListener("click", () => elegirOrden("estreno"));
 
 criterio = leerCookie("orden") ?? "ninguno";
-actualizar();
