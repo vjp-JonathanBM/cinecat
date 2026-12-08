@@ -90,13 +90,15 @@ function limpiarFormulario() {
   document.querySelector("#nuevoEstreno").value = "";
 }
 
-// TODO: Falla si meto un genero que no existe, ya lo arreglare
 // Crea una tarjeta HTML para una película.
 function crearTarjeta(elemento) {
   const tarjeta = document.createElement("article");
   tarjeta.classList.add("tarjeta");
 
-  tarjeta.classList.add(obtenerClaseGenero(elemento.genero));
+  const claseGenero = obtenerClaseGenero(elemento.genero);
+  if (claseGenero !== "") {
+    tarjeta.classList.add(claseGenero);
+}
 
   const titulo = document.createElement("h3");
   titulo.textContent = elemento.titulo;
@@ -203,15 +205,36 @@ function elegirOrden(nuevo) {
 }
 
 // Cargamos las películas desde el fichero JSON.
-fetch("datos/peliculas.json")
-  .then((respuesta) => respuesta.json())
-  .then((lista) => {
+// Referencia al párrafo donde se avisa del estado de la carga.
+const estadoCarga = document.querySelector("#estadoCarga");
+
+// Pide el fichero JSON y devuelve la lista de películas.
+async function cargarPeliculas() {
+  const respuesta = await fetch("datos/peliculas.json");
+
+  if (!respuesta.ok) {
+    throw new Error("Error " + respuesta.status);
+  }
+
+  return await respuesta.json();
+}
+
+// Carga los datos avisando al usuario del estado.
+async function iniciar() {
+  estadoCarga.textContent = "Cargando...";
+
+  try {
+    const lista = await cargarPeliculas();
     catalogo = Catalogo.desdeDatos(lista);
+    estadoCarga.textContent = "";
     actualizar();
-  })
-  .catch((error) => {
+  } catch (error) {
     console.error("Error al cargar las películas:", error);
-  });
+    estadoCarga.textContent = "No se pudieron cargar las películas.";
+  }
+}
+
+iniciar();
 
 document.querySelector("#anadirPelicula")
   .addEventListener("click", () =>
