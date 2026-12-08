@@ -1,5 +1,7 @@
 import { Pelicula } from "./peliculas.js";
 
+export const DURACION_LARGA = 120;
+
 /**
  * Gestiona una colección de películas.
  */
@@ -42,15 +44,6 @@ export class Catalogo {
 
     /**
      * Añade una película al catálogo.
-     * @param {Pelicula} item - La película a añadir.
-     */
-    annadir(item) {
-        this.catalogoPeliculas.push(item);
-    }
-
-
-    /**
-     * Añade una película al catálogo.
      * @param {Pelicula} pelicula - La película a añadir.
      */
     addPelicula(pelicula) {
@@ -88,7 +81,7 @@ export class Catalogo {
      */
     buscarPorTexto(text) {
         const textMinus = text.toLowerCase();
-        return this.catalogoPeliculas.filter(v => v.titulo.toLowerCase().includes(textMinus));
+        return this.listar().filter(v => v.titulo.toLowerCase().includes(textMinus));
     }
 
     /**
@@ -132,9 +125,9 @@ export class Catalogo {
                 pelicula.duracion > max.duracion ? pelicula : max
         );
 
-        // Número de películas de más de 120 minutos.
+        // Número de películas de más de DURACION_LARGA minutos.
         const peliculasLargas = this.catalogoPeliculas.filter(
-            pelicula => pelicula.duracion > 120
+            pelicula => pelicula.duracion > DURACION_LARGA
         ).length;
 
         // Títulos de todas las películas.

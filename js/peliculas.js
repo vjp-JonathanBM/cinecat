@@ -16,54 +16,106 @@ export class Pelicula {
         this.duracion = pelicula.duracion;
     }
 
+    /**
+     * Devuelve el id de la película.
+     * @returns {number} El id.
+     */
     get id() {
         return this._id;
     }
 
+    /**
+     * Asigna el id de la película.
+     * @param {number} id - El nuevo id.
+     */
     set id(id) {
         this._id = id;
     }
 
+    /**
+     * Devuelve el título de la película.
+     * @returns {string} El título.
+     */
     get titulo() {
         return this._titulo;
     }
 
+    /**
+     * Asigna el título de la película.
+     * @param {string} titulo - El nuevo título.
+     */
     set titulo(titulo) {
         this._titulo = titulo;
     }
 
+    /**
+     * Devuelve el director de la película.
+     * @returns {string} El director.
+     */
     get director() {
         return this._director;
     }
 
+    /**
+     * Asigna el director de la película.
+     * @param {string} director - El nuevo director.
+     */
     set director(director) {
         this._director = director;
     }
 
+    /**
+     * Devuelve el año de la película.
+     * @returns {number} El año.
+     */
     get anno() {
         return this._anno;
     }
 
+    /**
+     * Asigna el año de la película.
+     * @param {number} anno - El nuevo año.
+     */
     set anno(anno) {
         this._anno = anno;
     }
 
+    /**
+     * Devuelve la fecha de estreno en formato AAAA-MM-DD.
+     * @returns {string} La fecha de estreno.
+     */
     get estreno() {
         return this._estreno;
     }
 
+    /**
+     * Asigna la fecha de estreno.
+     * @param {string} estreno - La fecha en formato AAAA-MM-DD.
+     */
     set estreno(estreno) {
         this._estreno = estreno;
     }
 
+    /**
+     * Devuelve el género de la película.
+     * @returns {string} El género.
+     */
     get genero() {
         return this._genero;
     }
 
+    /**
+     * Asigna el género de la película.
+     * @param {string} genero - El nuevo género.
+     */
     set genero(genero) {
         this._genero = genero;
     }
 
+    /**
+     * Devuelve la duración en minutos.
+     * @returns {number} La duración.
+     */
     get duracion() {
         return this._duracion;
     }

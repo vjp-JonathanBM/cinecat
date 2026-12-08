@@ -4,18 +4,45 @@ import { annosDesde } from "./logica.js";
 import { ordenar } from "./logica.js";
 import { Pelicula } from "./peliculas.js";
 
-import { Catalogo } from "./catalogo.js";
-
-let catalogo = null;
-
-let textoBuscado = "";
-let criterio = "ninguno";
-export let resumen = "Mostrando";
+import { Catalogo, DURACION_LARGA } from "./catalogo.js";
 
 const ANNOS_RECIENTE = 5;
 const PATRON_TITULO = /^[a-zA-ZÁÉÍÓÚÜáéíóúüñÑ0-9 :.,'!?-]{2,50}$/;
+const RUTA_DATOS = "datos/peliculas.json";
+const NOMBRE_COOKIE = "orden";
+const DIAS_COOKIE = 30;
+const CRITERIO_INICIAL = "ninguno";
 
-// Lee el formulario, valida los datos y añade la película al catálogo.
+const buscador = document.querySelector("#buscador");
+const estadoCarga = document.querySelector("#estadoCarga");
+
+let catalogo = null;
+let textoBuscado = "";
+let criterio = leerCookie(NOMBRE_COOKIE) ?? CRITERIO_INICIAL;
+
+/**
+ * Comprueba que los datos del formulario son válidos y avisa si no lo son.
+ * @param {Object} datos - Datos leídos del formulario.
+ * @returns {boolean} true si son válidos, false si no.
+ */
+function validarFormulario(datos) {
+  if (!PATRON_TITULO.test(datos.titulo)) {
+    alert("El título debe tener entre 2 y 50 caracteres y no contener símbolos.");
+    return false;
+  }
+
+  if (datos.estreno === "") {
+    alert("Selecciona una fecha de estreno.");
+    return false;
+  }
+
+  return true;
+}
+
+/**
+ * Lee el formulario, valida los datos y añade la película al catálogo.
+ * @returns {void} No devuelve nada.
+ */
 function annadirPeliculaPorFormulario() {
   if (catalogo === null) return;
 
@@ -35,14 +62,24 @@ function annadirPeliculaPorFormulario() {
   actualizar();
 }
 
-// Guarda una cookie.
+/**
+ * Guarda una cookie.
+ * @param {string} nombre - Nombre de la cookie.
+ * @param {string} valor - Valor que se guarda.
+ * @param {number} dias - Días que dura la cookie.
+ * @returns {void} No devuelve nada.
+ */
 function guardarCookie(nombre, valor, dias) {
   const segundos = dias * 24 * 60 * 60;
   const texto = encodeURIComponent(valor);
   document.cookie = `${nombre}=${texto}; max-age=${segundos}; path=/`;
 }
 
-//Lee una cookie
+/**
+ * Lee una cookie.
+ * @param {string} nombre - Nombre de la cookie.
+ * @returns {string|null} El valor guardado, o null si no existe.
+ */
 function leerCookie(nombre) {
   const partes = document.cookie.split("; ");
   for (const parte of partes) {
@@ -54,24 +91,12 @@ function leerCookie(nombre) {
   return null;
 }
 
-// Comprueba que los datos del formulario son válidos y avisa si no lo son.
-function validarFormulario(datos) {
-  if (!PATRON_TITULO.test(datos.titulo)) {
-    alert("El título debe tener entre 2 y 50 caracteres y no contener símbolos.");
-    return false;
-  }
-
-  if (datos.estreno === "") {
-    alert("Selecciona una fecha de estreno.");
-    return false;
-  }
-
-  return true;
-}
-
-//Extrae los datos del formulario
-export function extraerFormulario() {
-  const nuevaPelicula = {
+/**
+ * Lee los campos del formulario de alta.
+ * @returns {Object} Los datos de la película escritos en el formulario.
+ */
+function extraerFormulario() {
+  return {
     titulo: document.querySelector("#nuevoTitulo").value,
     director: document.querySelector("#nuevoDirector").value,
     duracion: Number(document.querySelector("#nuevaDuracion").value),
@@ -79,10 +104,12 @@ export function extraerFormulario() {
     estreno: document.querySelector("#nuevoEstreno").value,
     anno: Number(document.querySelector("#nuevoEstreno").value.slice(0, 4))
   };
-  return nuevaPelicula;
 }
 
-//Limpia el formulario
+/**
+ * Vacía los campos del formulario de alta.
+ * @returns {void} No devuelve nada.
+ */
 function limpiarFormulario() {
   document.querySelector("#nuevoTitulo").value = "";
   document.querySelector("#nuevoGenero").value = "";
@@ -91,7 +118,11 @@ function limpiarFormulario() {
   document.querySelector("#nuevoEstreno").value = "";
 }
 
-// Crea una tarjeta HTML para una película.
+/**
+ * Crea una tarjeta HTML para una película.
+ * @param {Pelicula} elemento - La película a mostrar.
+ * @returns {HTMLElement} La tarjeta creada.
+ */
 function crearTarjeta(elemento) {
   const tarjeta = document.createElement("article");
   tarjeta.classList.add("tarjeta");
@@ -99,7 +130,7 @@ function crearTarjeta(elemento) {
   const claseGenero = obtenerClaseGenero(elemento.genero);
   if (claseGenero !== "") {
     tarjeta.classList.add(claseGenero);
-}
+  }
 
   const titulo = document.createElement("h3");
   titulo.textContent = elemento.titulo;
@@ -122,7 +153,11 @@ function crearTarjeta(elemento) {
 
 }
 
-// Muestra las tarjetas de las películas.
+/**
+ * Muestra las tarjetas de las películas.
+ * @param {Pelicula[]} list - Películas a pintar.
+ * @returns {void} No devuelve nada.
+ */
 function pintar(list) {
   const article = document.querySelector("#listado");
   article.replaceChildren();
@@ -131,7 +166,11 @@ function pintar(list) {
   }
 }
 
-// Muestra el número de películas encontradas.
+/**
+ * Muestra el número de películas encontradas.
+ * @param {Pelicula[]} peliculasFiltradas - Películas que se están mostrando.
+ * @returns {void} No devuelve nada.
+ */
 function pintarResumen(peliculasFiltradas) {
   const resumenP = document.querySelector(".resumen");
 
@@ -143,7 +182,10 @@ function pintarResumen(peliculasFiltradas) {
 }
 
 
-// Muestra las estadísticas en la página.
+/**
+ * Muestra las estadísticas en la página.
+ * @returns {void} No devuelve nada.
+ */
 function pintarEstadisticas() {
 
   const panel = document.querySelector("#estadisticas");
@@ -168,7 +210,7 @@ function pintarEstadisticas() {
     `Duración total: ${datos.duracionTotal} min`,
     `Duración media: ${datos.media} min`,
     `Película más larga: ${datos.maximo}`,
-    `Películas de más de 120 minutos: ${datos.peliculasLargas}`,
+    `Películas de más de ${DURACION_LARGA} minutos: ${datos.peliculasLargas}`,
     `Títulos: ${datos.nombres.join(", ")}`
   ];
 
@@ -181,6 +223,10 @@ function pintarEstadisticas() {
 }
 
 
+/**
+ * Busca, ordena y vuelve a pintar tarjetas, resumen y estadísticas.
+ * @returns {void} No devuelve nada.
+ */
 function actualizar() {
 
   // Esperamos a que lleguen los datos.
@@ -197,21 +243,24 @@ function actualizar() {
 }
 
 
-// Cambia el criterio de ordenación y lo guarda en una cookie.
+/**
+ * Cambia el criterio de ordenación y lo guarda en una cookie.
+ * @param {string} nuevo - "titulo", "duracion" o "estreno".
+ * @returns {void} No devuelve nada.
+ */
 function elegirOrden(nuevo) {
   criterio = nuevo;
 
-  guardarCookie("orden", criterio, 30);
+  guardarCookie(NOMBRE_COOKIE, criterio, DIAS_COOKIE);
   actualizar();
 }
 
-// Cargamos las películas desde el fichero JSON.
-// Referencia al párrafo donde se avisa del estado de la carga.
-const estadoCarga = document.querySelector("#estadoCarga");
-
-// Pide el fichero JSON y devuelve la lista de películas.
+/**
+ * Pide el fichero JSON y devuelve la lista de películas.
+ * @returns {Promise<Object[]>} Los datos de las películas.
+ */
 async function cargarPeliculas() {
-  const respuesta = await fetch("datos/peliculas.json");
+  const respuesta = await fetch(RUTA_DATOS);
 
   if (!respuesta.ok) {
     throw new Error("Error " + respuesta.status);
@@ -220,7 +269,10 @@ async function cargarPeliculas() {
   return await respuesta.json();
 }
 
-// Carga los datos avisando al usuario del estado.
+/**
+ * Carga los datos avisando al usuario del estado.
+ * @returns {Promise<void>} No devuelve nada.
+ */
 async function iniciar() {
   estadoCarga.textContent = "Cargando...";
 
@@ -254,5 +306,3 @@ document.querySelector("#ordenDuracion")
 
 document.querySelector("#ordenEstreno")
   .addEventListener("click", () => elegirOrden("estreno"));
-
-criterio = leerCookie("orden") ?? "ninguno";
