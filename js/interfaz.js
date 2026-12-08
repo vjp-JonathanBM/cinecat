@@ -14,42 +14,25 @@ let criterio = "ninguno";
 export let resumen = "Mostrando";
 
 const ANNOS_RECIENTE = 5;
+const PATRON_TITULO = /^[a-zA-ZÁÉÍÓÚÜáéíóúüñÑ0-9 :.,'!?-]{2,50}$/;
 
+// Lee el formulario, valida los datos y añade la película al catálogo.
 function annadirPeliculaPorFormulario() {
+  if (catalogo === null) return;
 
-  if (catalogo === null) {
+  const datos = extraerFormulario();
+  if (!validarFormulario(datos)) return;
+
+  try {
+    const nuevaPelicula = new Pelicula({ ...datos, id: catalogo.lastId() + 1 });
+    catalogo.addPelicula(nuevaPelicula);
+  } catch (error) {
+    alert(error.message);
     return;
   }
-
-  const titulo = document.querySelector("#nuevoTitulo").value;
-
-  const patron = /^[a-zA-ZÁÉÍÓÚÜáéíóúüñÑ0-9 :.,'!?-]{2,50}$/;
-
-  if (!patron.test(titulo)) {
-    alert("El título debe tener entre 2 y 50 caracteres y no contener símbolos.");
-    return;
-  }
-
-  const datosPelicula = extraerFormulario();
-
-  const formularioValidado = validarFormulario(datosPelicula);
-
-  if (!formularioValidado) return;
-
-  const nuevoId = catalogo.lastId() + 1;
-
-  console.log("Nuevo id", nuevoId);
-  const nuevaPelicula = new Pelicula({
-    ...datosPelicula,
-    id: nuevoId
-  });
-
-  catalogo.addPelicula(nuevaPelicula);
 
   alert("Película añadida correctamente");
-
   limpiarFormulario();
-  console.log(nuevaPelicula);
   actualizar();
 }
 
@@ -72,12 +55,18 @@ function leerCookie(nombre) {
   return null;
 }
 
-// Ir añadiendo ifs segun quiera meter mas validaciones
-function validarFormulario(nuevaPelicula) {
-  if (nuevaPelicula.estreno === "") {
+// Comprueba que los datos del formulario son válidos y avisa si no lo son.
+function validarFormulario(datos) {
+  if (!PATRON_TITULO.test(datos.titulo)) {
+    alert("El título debe tener entre 2 y 50 caracteres y no contener símbolos.");
+    return false;
+  }
+
+  if (datos.estreno === "") {
     alert("Selecciona una fecha de estreno.");
     return false;
   }
+
   return true;
 }
 
