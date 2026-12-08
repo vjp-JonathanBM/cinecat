@@ -1,7 +1,6 @@
 import { obtenerClaseGenero } from "./logica.js";
 import { fechaLegible } from "./logica.js";
 import { annosDesde } from "./logica.js";
-import { extraerFormulario } from "./logica.js";
 import { ordenar } from "./logica.js";
 import { Pelicula } from "./peliculas.js";
 
@@ -68,6 +67,19 @@ function validarFormulario(datos) {
   }
 
   return true;
+}
+
+//Extrae los datos del formulario
+export function extraerFormulario() {
+  const nuevaPelicula = {
+    titulo: document.querySelector("#nuevoTitulo").value,
+    director: document.querySelector("#nuevoDirector").value,
+    duracion: Number(document.querySelector("#nuevaDuracion").value),
+    genero: document.querySelector("#nuevoGenero").value,
+    estreno: document.querySelector("#nuevoEstreno").value,
+    anno: Number(document.querySelector("#nuevoEstreno").value.slice(0, 4))
+  };
+  return nuevaPelicula;
 }
 
 //Limpia el formulario
